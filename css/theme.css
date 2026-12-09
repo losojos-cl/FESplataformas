@@ -84,6 +84,11 @@ html, body {
     font-family: var(--fuente);
     color: var(--texto);
 }
+
+/* Navegación suave en las superficies con scroll (documento, panel y créditos) */
+html,
+.fes-panel-body,
+.fes-creditos { scroll-behavior: smooth; }
 body {
     background: var(--fondo-mapa);
 }
@@ -91,7 +96,7 @@ body {
 .fes-fondo {
     position: fixed; top: 0; bottom: 0; z-index: -1;
     left: max(15vw, 24px); right: max(15vw, 24px);
-    background: url('../assets/web/composicion-violeta.webp') center / cover no-repeat;
+    background: url('../assets/web/composicion-violeta.webp') center / contain no-repeat;
 }
 #map { position: absolute; inset: 0 0 0 var(--rail-ancho); background: transparent; }
 .leaflet-container { background: transparent; font-family: var(--fuente); }
@@ -482,5 +487,8 @@ body.panel-abierto .fes-hero { opacity: 0; }
         animation-duration: .001s !important;
         transition-duration: .001s !important;
     }
+    html,
+    .fes-panel-body,
+    .fes-creditos { scroll-behavior: auto; }
     #map path.pais { transition: none; }
 }

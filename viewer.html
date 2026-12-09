@@ -78,17 +78,21 @@
         }
 
         function loadCountryDataRaw(countryId) {
-            return Promise.all([
-                fetch('./data/paises-geo.json').then(r => r.json()),
-                fetch('./data/paises-props.json').then(r => r.json())
-            ]).then(([geo, props]) => {
+            // Esta vista solo muestra propiedades: se evita descargar las
+            // geometrías (~900 KB) y basta con paises-props.json.
+            return fetch('./data/paises-props.json').then(r => r.json()).then(props => {
                 const wanted = slugify(countryId);
-                const feature = geo.features.find(f => {
-                    const name = f.properties.COUNTRY;
-                    return name && (slugify(name) === wanted || slugLegacy(name) === countryId.toLowerCase());
+                const legacy = countryId.toLowerCase();
+                const country = Object.values(props).find(p => {
+                    const name = p && p.COUNTRY;
+                    if (!name) return false;
+                    // 'belize' era el slug histórico de Belice: se acepta como alias
+                    const slug = slugify(name);
+                    return slug === wanted || slug === legacy
+                        || slugLegacy(name) === legacy
+                        || (wanted === 'belize' && slug === 'belice');
                 });
-                if (!feature) return null;
-                return { ...feature, properties: { ...feature.properties, ...props[feature.properties.COUNTRY] } };
+                return country ? { properties: country } : null;
             });
         }
 

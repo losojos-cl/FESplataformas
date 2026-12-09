@@ -456,6 +456,12 @@
             let selectedCountryName = null;   // para que openPane('pais') conserve el título
             const layersByCountry = {}; // slug -> layer
 
+            // Alias histórico: los enlaces antiguos usan 'belize' para Belice
+            function resolveCountryLayer(slug) {
+                return layersByCountry[slug]
+                    || (slug === 'belize' ? layersByCountry['belice'] : null);
+            }
+
             function setSelected(layer) {
                 if (selectedLayer && selectedLayer !== layer && selectedLayer._path) {
                     selectedLayer._path.classList.remove('fes-selected');
@@ -482,10 +488,18 @@
 
             /* ---------- Ficha de país en el panel ---------- */
             let legislacionData = null;
-            fetch('./data/legislacion.json')
-                .then(r => r.json())
-                .then(d => { legislacionData = d; })
-                .catch(() => { legislacionData = {}; });
+            let legislacionPromise = null;
+
+            // Carga diferida: se descarga la primera vez que se abre un país
+            function loadLegislacion() {
+                if (!legislacionPromise) {
+                    legislacionPromise = fetch('./data/legislacion.json')
+                        .then(r => r.json())
+                        .then(d => { legislacionData = d; return d; })
+                        .catch(() => { legislacionData = {}; return legislacionData; });
+                }
+                return legislacionPromise;
+            }
 
             function estadoClass(estado) {
                 const e = String(estado || '').toLowerCase();
@@ -556,13 +570,25 @@
                 }
 
                 html += '<h3 class="fes-section-title">Legislación</h3>';
-                html += renderLegislacionHTML(p.COUNTRY);
+                html += '<div class="fes-leg-container" data-country="' + esc(p.COUNTRY) + '">'
+                    + renderLegislacionHTML(p.COUNTRY) + '</div>';
 
                 const href = hrefFromEmbeddedAnchor(p.URLPAIS);
                 if (href) {
                     html += '<div style="text-align:right;margin-top:18px"><a class="fes-btn" href="' + href + '" title="Ficha completa de ' + esc(p.COUNTRY) + '">ir al repositorio</a></div>';
                 }
                 pane.innerHTML = html;
+
+                // Si la legislación aún no se descargó, pedirla y actualizar solo
+                // ese bloque (siempre que el panel siga mostrando el mismo país).
+                if (!legislacionData) {
+                    loadLegislacion().then(() => {
+                        const cont = pane.querySelector('.fes-leg-container');
+                        if (cont && cont.dataset.country === p.COUNTRY) {
+                            cont.innerHTML = renderLegislacionHTML(p.COUNTRY);
+                        }
+                    });
+                }
             }
 
             function showPaisHint() {
@@ -597,6 +623,13 @@
                 selectedCountryName = nombre;
                 renderPaisPanel(feature);
                 openPane('pais', { returnFocusTo: layer._path });
+
+                // La ficha nueva empieza siempre arriba (suave salvo reduced motion)
+                const panelBody = document.querySelector('.fes-panel-body');
+                if (panelBody) {
+                    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    panelBody.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+                }
                 tabPais.title = 'Ficha de ' + nombre;
                 tabPais.setAttribute('aria-label', 'Ficha de ' + nombre);
                 if (opts.fit && layer.getBounds) {
@@ -691,7 +724,7 @@
                 // Fin del skeleton: hint por defecto o deep link ?pais=
                 const params = new URLSearchParams(window.location.search);
                 const slug = params.get('pais');
-                const target = slug && layersByCountry[slug];
+                const target = slug && resolveCountryLayer(slug);
                 if (target) {
                     selectCountry(target.feature, target, { push: false, fit: true });
                 } else {
@@ -718,8 +751,8 @@
             window.addEventListener('popstate', function (e) {
                 const params = new URLSearchParams(window.location.search);
                 const slug = params.get('pais');
-                if (slug && layersByCountry[slug]) {
-                    const layer = layersByCountry[slug];
+                const layer = slug && resolveCountryLayer(slug);
+                if (layer) {
                     selectCountry(layer.feature, layer, { push: false, fit: true });
                 } else if (panelAbierto) {
                     closePanel();

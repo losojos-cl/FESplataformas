@@ -117,20 +117,16 @@
         let zones = new Set();
 
         let legislacionData = {};
+        // Esta página no usa geometrías: solo propiedades y legislación.
         Promise.all([
-            fetch('./data/paises-geo.json').then(r => r.json()),
             fetch('./data/paises-props.json').then(r => r.json()),
             fetch('./data/legislacion.json').then(r => r.json()).catch(() => ({}))
-        ]).then(([geo, props, legis]) => {
+        ]).then(([props, legis]) => {
             legislacionData = legis;
-            const jsonData = {
-                ...geo,
-                features: geo.features.map(f => ({
-                    ...f,
-                    properties: { ...f.properties, ...props[f.properties.COUNTRY] }
-                }))
-            };
-            processData(jsonData.features || [], legislacionData);
+            const features = Object.values(props)
+                .filter(p => p && p.COUNTRY)
+                .map(p => ({ properties: p }));
+            processData(features, legislacionData);
             initializePage();
         })
             .catch(error => {
@@ -144,9 +140,9 @@
                     <p><small>${message}</small></p>
                     <p class="small">
                         <strong>Solución alternativa:</strong><br>
-                        1. Verifica que los archivos data/paises-geo.json y data/paises-props.json existan<br>
-                        2. Asegúrate de que ambos sean JSON válidos (sin errores de sintaxis)<br>
-                        3. Comprueba que los nombres de país coincidan en ambos archivos
+                        1. Verifica que el archivo data/paises-props.json exista<br>
+                        2. Asegúrate de que sea un JSON válido (sin errores de sintaxis)<br>
+                        3. Comprueba que los nombres de país coincidan con los de legislacion.json
                     </p>
                 </div>
             `;
