@@ -330,7 +330,7 @@ body.panel-abierto .fes-hero { opacity: 0; }
 /* Selección: solo borde (relleno de zona se mantiene) */
 #map path.pais.fes-selected {
     stroke: #FFFFFF !important;
-    stroke-width: 3.6 !important;
+    stroke-width: 2.4 !important;
     filter: drop-shadow(0 0 1px #2E2735, 0 0 2px #2E2735);
 }
 /* Foco de teclado sobre el path */
