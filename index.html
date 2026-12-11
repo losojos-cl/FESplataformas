@@ -644,7 +644,7 @@
                 // Estilos por zona: relleno diferenciado (spec 03), borde uniforme
                 function style_FESplataformas_0_0(feature) {
                     const zone = String(feature.properties && feature.properties['ZONA']);
-                    let cls = 'zona-nc', fill = '#EFE7F6';
+                    let cls = 'zona-nc', fill = '#B58BD2';
                     if (zone === 'Sur/Norte') { cls = 'zona-sn'; fill = '#C8A8E3'; }
                     else if (zone === 'Sur/Sur') { cls = 'zona-ss'; fill = '#9166BD'; }
                     return {
