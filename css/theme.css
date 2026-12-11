@@ -38,7 +38,7 @@
 
 /* ---------- Tokens (spec 01: paleta y roles de color) ---------- */
 :root {
-    --fondo-mapa:   #3B1E51;  /* fondo del mapa */
+    --fondo-mapa:   #7745B4;  /* fondo del mapa */
     --barra:        #3B1E51;  /* rail / barra lateral */
     --encabezado:   #562C78;  /* encabezados de panel */
     --pais:         #C8A8E3;  /* país base */
