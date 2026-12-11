@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "live": "live-server"
+    "live": "live-server",
+    "validate": "node scripts/validate-data.js"
   },
   "dependencies": {
     "live-server": "^1.2.2"
