@@ -303,7 +303,7 @@ body.panel-abierto .fes-hero { opacity: 0; }
 .fes-leg-norma { font-weight: 700; color: var(--encabezado); }
 .fes-leg-alcance { flex: 1 1 100%; margin: 0; font-size: var(--fs-listado); line-height: var(--lh-cuerpo); }
 .fes-leg-estado {
-    padding: 2px 9px; border-radius: 999px;
+    padding: 5px 12px; border-radius: 999px;
     font-size: 11px; font-weight: 700; letter-spacing: .03em;
 }
 /* Estados semánticos heredados del viewer, adaptados a la paleta del spec */
@@ -313,7 +313,7 @@ body.panel-abierto .fes-hero { opacity: 0; }
 .estado-sin-norma { background: var(--superficie); color: #5C5561; }  /* sin norma / sin sanción */
 .estado-otro      { background: #E3EBF6; color: #27436B; }
 /* Señal no cromática junto al color (spec: no depender solo del color) */
-.fes-leg-estado::before { content: "◆"; font-size: 9px; margin-right: 6px; }
+/* .fes-leg-estado::before { content: "◆"; font-size: 9px; margin-right: 6px; } */
 
 /* ---------- Mapa: estados de países (spec 03) ---------- */
 /* Las clases van sobre el propio <path> (className de Leaflet) */
