@@ -151,19 +151,21 @@
                     <details>
                         <summary>Dasten Julián Vejar</summary>
                         <div class="fes-accordion-body"><small>Doctor en Sociología por la Universidad Friedrich Schiller de Jena,
-                            Alemania. Es investigador de la Fundación Grupo de Estudios del Trabajo
-                            desde el Sur (GETSUR). Su trabajo académico se centra en los estudios del
-                            trabajo y en el análisis crítico de la precariedad y la precarización del
-                            empleo, la vida y las formas sociales en el Sur Global, abordando también el
-                            (neo)extractivismo, el cambio tecnológico y las transiciones justas hacia
-                            sociedades sostenibles. Sus publicaciones recientes abordan temas como las
-                            transformaciones socio-tecnológicas del trabajo, la segmentación laboral y
-                            desigualdad territorial, los repertorios sindicales en contextos de crisis y
-                            las formas contemporáneas de precariedad en Chile y América Latina.
-                            Asimismo, he contribuido con capítulos en obras colectivas sobre
-                            extractivismo, racismo ambiental y sostenibilidad, articulando un enfoque
-                            crítico, interseccional y ecológico para comprender las dinámicas del
-                            capitalismo contemporáneo.</small></div>
+                            Alemania. Es académico del Centro de Investigación de Estudios Avanzados
+                            del Maule de la Universidad Católica del Maule, y es investigador de la
+                            Fundación Grupo de Estudios del Trabajo desde el Sur (GETSUR). Su labor
+                            académica se centra en los estudios del trabajo y en el análisis crítico
+                            de la precariedad y la precarización del empleo, la vida y las formas
+                            sociales en el Sur Global, abordando también el (neo)extractivismo, el
+                            cambio tecnológico y las transiciones justas hacia sociedades sostenibles.
+                            Sus publicaciones recientes abordan temas como las transformaciones
+                            socio-tecnológicas del trabajo, la segmentación laboral y desigualdad
+                            territorial, los repertorios sindicales en contextos de crisis y las
+                            formas contemporáneas de precariedad en Chile y América Latina. Asimismo,
+                            he contribuido con capítulos en obras colectivas sobre extractivismo,
+                            racismo ambiental y sostenibilidad, articulando un enfoque crítico,
+                            interseccional y ecológico para comprender las dinámicas del capitalismo
+                            contemporáneo.</small></div>
                     </details>
                     <details>
                         <summary>Jacob Carlos Lima</summary>
@@ -444,13 +446,6 @@
                     .replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-');
             }
 
-            function panelPadding() {
-                const ancho = Math.min(410, window.innerWidth - 64);
-                return panelAbierto || document.getElementById('pane-pais').classList.contains('active')
-                    ? [56 + ancho + 16, 30]
-                    : [80, 30];
-            }
-
             /* ---------- Estado de selección / hover (por clases CSS, no setStyle) ---------- */
             let selectedLayer = null;
             let selectedCountryName = null;   // para que openPane('pais') conserve el título
@@ -470,6 +465,9 @@
                 if (layer && layer._path) {
                     layer._path.classList.remove('fes-hover');
                     layer._path.classList.add('fes-selected');
+                    // Al frente del SVG: si queda debajo, los trazos de los países
+                    // vecinos tapan su borde y la selección apenas se ve.
+                    layer._path.parentNode.appendChild(layer._path);
                 }
             }
             function clearSelectedCountry() {
@@ -632,13 +630,6 @@
                 }
                 tabPais.title = 'Ficha de ' + nombre;
                 tabPais.setAttribute('aria-label', 'Ficha de ' + nombre);
-                if (opts.fit && layer.getBounds) {
-                    const pad = panelPadding();
-                    map.fitBounds(layer.getBounds(), {
-                        paddingTopLeft: L.point(pad[0], pad[1]),
-                        paddingBottomRight: L.point(30, 90)
-                    });
-                }
             }
 
             /* ---------- Capa GeoJSON de países ---------- */
@@ -650,22 +641,22 @@
                 pane.style.zIndex = 400;
                 pane.style.mixBlendMode = 'normal';
 
-                // Estilos por zona: relleno lila común, contorno diferenciado (spec 03)
+                // Estilos por zona: relleno diferenciado (spec 03), borde uniforme
                 function style_FESplataformas_0_0(feature) {
                     const zone = String(feature.properties && feature.properties['ZONA']);
-                    let cls = 'zona-nc', color = '#562C78';
-                    if (zone === 'Sur/Norte') { cls = 'zona-sn'; color = '#B58BD2'; }
-                    else if (zone === 'Sur/Sur') { cls = 'zona-ss'; color = '#3B1E51'; }
+                    let cls = 'zona-nc', fill = '#EFE7F6';
+                    if (zone === 'Sur/Norte') { cls = 'zona-sn'; fill = '#C8A8E3'; }
+                    else if (zone === 'Sur/Sur') { cls = 'zona-ss'; fill = '#9166BD'; }
                     return {
                         pane: 'pane_FESplataformas_0',
                         className: 'pais ' + cls,
                         opacity: 1,
-                        color: color,
+                        color: '#3B1E51',
                         weight: 1.4,
                         lineCap: 'round',
                         lineJoin: 'round',
                         fill: true,
-                        fillColor: '#C8A8E3',
+                        fillColor: fill,
                         fillOpacity: 1,
                         interactive: true
                     };
@@ -686,7 +677,7 @@
                         L.DomEvent.on(path, 'keydown', function (e) {
                             if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 32) {
                                 L.DomEvent.stop(e);
-                                selectCountry(feature, layer, { push: true, fit: true });
+                                selectCountry(feature, layer, { push: true });
                             }
                         });
                     });
@@ -697,7 +688,7 @@
                         if (layer !== selectedLayer && layer._path) layer._path.classList.remove('fes-hover');
                     });
                     layer.on('click', function () {
-                        selectCountry(feature, layer, { push: true, fit: true });
+                        selectCountry(feature, layer, { push: true });
                     });
                 }
 
@@ -726,7 +717,7 @@
                 const slug = params.get('pais');
                 const target = slug && resolveCountryLayer(slug);
                 if (target) {
-                    selectCountry(target.feature, target, { push: false, fit: true });
+                    selectCountry(target.feature, target, { push: false });
                 } else {
                     showPaisHint();
                     restoreShell();
@@ -753,7 +744,7 @@
                 const slug = params.get('pais');
                 const layer = slug && resolveCountryLayer(slug);
                 if (layer) {
-                    selectCountry(layer.feature, layer, { push: false, fit: true });
+                    selectCountry(layer.feature, layer, { push: false });
                 } else if (panelAbierto) {
                     closePanel();
                 }

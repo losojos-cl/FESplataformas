@@ -38,7 +38,7 @@
 
 /* ---------- Tokens (spec 01: paleta y roles de color) ---------- */
 :root {
-    --fondo-mapa:   #7745B4;  /* fondo del mapa */
+    --fondo-mapa:   #3B1E51;  /* fondo del mapa */
     --barra:        #3B1E51;  /* rail / barra lateral */
     --encabezado:   #562C78;  /* encabezados de panel */
     --pais:         #C8A8E3;  /* país base */
@@ -322,19 +322,16 @@ body.panel-abierto .fes-hero { opacity: 0; }
     stroke-linejoin: round; stroke-linecap: round;   /* evita pinchos en vértices agudos */
 }
 
-/* Hover: acento + engrose de contorno + sombra ( !important porque
-   Leaflet pinta fill/stroke como atributos inline en el path SVG ) */
+/* Hover: solo engrose de contorno + sombra (relleno de zona se mantiene) */
 #map path.pais.fes-hover {
-    fill: var(--acento) !important;
     stroke-width: 2.0 !important;
     filter: drop-shadow(0 1px 3px rgba(21, 10, 34, .5));
 }
-/* Selección: amarillo persistente + contorno fuerte (spec: "amarillo persistente") */
+/* Selección: solo borde (relleno de zona se mantiene) */
 #map path.pais.fes-selected {
-    fill: var(--acento) !important;
-    stroke: var(--encabezado) !important;
-    stroke-width: 2.2 !important;
-    filter: drop-shadow(0 1px 4px rgba(21, 10, 34, .55));
+    stroke: #FFFFFF !important;
+    stroke-width: 3.6 !important;
+    filter: drop-shadow(0 0 1px #2E2735, 0 0 2px #2E2735);
 }
 /* Foco de teclado sobre el path */
 #map path.pais:focus-visible {
